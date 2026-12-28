@@ -102,7 +102,7 @@ $('#btnSave').onclick=save;
 $('#btnList').onclick=()=>{renderSaved();$('#savedDialog').showModal()};
 $('#closeDialog').onclick=()=>$('#savedDialog').close();
 $('#btnNew').onclick=()=>{state=defaultState();state.numero=nextNumber();state.cliente='';state.projeto='';renderForm();toast('Novo orçamento '+state.numero)};
-$('#btnClear').onclick=()=>{if(confirm('Limpar o formulário?')){state=defaultState();state.numero=nextNumber();Object.keys(state).forEach(k=>{if(typeof state[k]==='string')state[k]=''});state.data=hoje();state.validade=30;state.escopo=[];state.investimento=[];state.observacoes='';renderForm()}};
+$('#btnClear').onclick=()=>{if(confirm('Limpar o formulário?')){state=defaultState();state.numero=nextNumber();Object.keys(state).forEach(k=>{if(k!=='numero'&&typeof state[k]==='string')state[k]=''});state.data=hoje();state.validade=30;state.escopo=[];state.investimento=[];state.observacoes='';renderForm()}};
 $('#btnExport').onclick=()=>{collect();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));a.download=`orcamento-${state.numero}.json`;a.click();URL.revokeObjectURL(a.href)};
 $('#importFile').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{state={...defaultState(),...JSON.parse(t)};renderForm();toast('Orçamento importado')}catch{alert('Arquivo JSON inválido')}})};
 renderForm();

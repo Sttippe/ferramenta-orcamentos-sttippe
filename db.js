@@ -79,6 +79,28 @@ $('#restoreFile').onchange=async e=>{
   }catch{alert('Esse arquivo não é um backup válido')}
 };
 
+// Numeração: ANO-0001, sequencial, sem reaproveitar número de orçamento excluído
+const partes=n=>String(n||'').split('-').map(Number);
+const contador=()=>{try{return JSON.parse(localStorage.getItem('sttippe-seq'))||{}}catch{return{}}};
+function ultimo(ano){return Math.max(contador()[ano]||0,...cache.orcamentos.map(o=>{const[a,n]=partes(o.numero);return a===ano&&n||0}))}
+nextNumber=()=>{const ano=new Date().getFullYear();return `${ano}-${String(ultimo(ano)+1).padStart(4,'0')}`};
+function registrar(lista){
+  const c=contador();
+  lista.forEach(o=>{const[a,n]=partes(o.numero);if(a&&n)c[a]=Math.max(c[a]||0,n)});
+  localStorage.setItem('sttippe-seq',JSON.stringify(c));
+}
+const persistirBase=persist;
+persist=lista=>{registrar(cache.orcamentos);persistirBase(lista);registrar(lista)};
+// Troca o número se estiver vazio, repetido ou, em orçamento novo, já consumido
+function numerar(){
+  const salvo=cache.orcamentos.some(o=>o.id===state.id);
+  const repetido=cache.orcamentos.some(o=>o.id!==state.id&&o.numero===state.numero);
+  const[a,n]=partes(state.numero);
+  if(!state.numero||repetido||(!salvo&&n<=ultimo(a))){state.numero=nextNumber();renderForm();autosave()}
+}
+const salvarBase=save;
+$('#btnSave').onclick=()=>{collect();numerar();salvarBase()};
+
 (async()=>{
   try{
     db=await abrir();
@@ -89,6 +111,6 @@ $('#restoreFile').onchange=async e=>{
       if(antigos.length)persist([...new Map([...antigos,...cache.orcamentos].map(o=>[o.id,o])).values()]);
       localStorage.setItem('sttippe-migrado','1');
     }
-    sugestoes();
+    sugestoes();numerar();
   }catch{alert('O banco de dados não abriu neste navegador. Não salve orçamentos antes de resolver.')}
 })();
