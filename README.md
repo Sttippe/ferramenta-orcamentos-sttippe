@@ -26,3 +26,6 @@ IndexedDB, no próprio navegador (`db.js`): orçamentos, clientes e catálogo de
 
 ## Stack
 HTML, CSS e JavaScript puro, sem build. Dados de exemplo são fictícios.
+
+## Integração com o site
+Abrindo com parâmetros na URL (`?origem=site&cliente=...&contato=...&tipo=...&peca=...&material=...&cavidades=...&prazo=...&descricao=...`), a ferramenta pré-preenche a proposta com a solicitação do site, limpa os valores de exemplo e mostra o aviso "Solicitação recebida pelo site". É o botão "Abrir na ferramenta de orçamentos" do formulário do site STTIPPE Engenharia.
