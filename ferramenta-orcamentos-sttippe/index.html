@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STTIPPE Engenharia — Gerador de Orçamentos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="logo">S</div><div><strong>STTIPPE <span>ENGENHARIA</span></strong><small>Gerador de propostas técnico-comerciais</small></div></div>
+  <div class="actions">
+    <button id="btnNew" class="btn ghost">Novo orçamento</button>
+    <button id="btnSave" class="btn ghost">Salvar rascunho</button>
+    <button id="btnList" class="btn ghost">Orçamentos salvos</button>
+    <button id="btnExport" class="btn ghost">Exportar JSON</button>
+    <label class="btn ghost file">Importar JSON<input id="importFile" type="file" accept="application/json" hidden></label>
+    <button id="btnPrint" class="btn primary">Imprimir / Salvar PDF</button>
+  </div>
+</header>
+
+<main class="layout">
+<section class="panel form-panel">
+  <div class="notice">Dados de exemplo fictícios para demonstração. <button id="btnClear" class="link">Limpar formulário</button></div>
+
+  <h2>1. Identificação</h2>
+  <div class="grid">
+    <label>Número do orçamento<input data-f="numero"></label>
+    <label>Data<input data-f="data" type="date"></label>
+    <label>Validade (dias)<input data-f="validade" type="number" min="1"></label>
+    <label>Cliente<input data-f="cliente" placeholder="Nome da empresa"></label>
+    <label>A/C<input data-f="ac" placeholder="Compras / Engenharia"></label>
+    <label>Projeto / serviço<input data-f="projeto" placeholder="Ex.: Molde de sopro — frasco 500 ml"></label>
+    <label>Código do molde<input data-f="codMolde"></label>
+    <label>Código da peça<input data-f="codPeca"></label>
+    <label>Equipamento / máquina<input data-f="maquina"></label>
+    <label>Quantidade<input data-f="quantidade"></label>
+    <label>Revisão<input data-f="revisao"></label>
+    <label>Referência técnica<input data-f="referencia" placeholder="Conforme amostra / desenho"></label>
+  </div>
+
+  <h2>2. Objeto do orçamento</h2>
+  <label>Modelo pronto
+    <select id="templateSelect">
+      <option value="">Escolher modelo…</option>
+      <option value="sopro">Molde novo — sopro</option>
+      <option value="injecao">Molde novo — injeção</option>
+      <option value="modificacao">Modificação de molde</option>
+      <option value="manutencao">Manutenção de molde</option>
+      <option value="produto">Desenvolvimento de produto</option>
+    </select>
+  </label>
+  <textarea data-f="objeto" rows="5"></textarea>
+
+  <h2>3. Escopo técnico</h2>
+  <div class="chips" id="scopeChips"></div>
+  <div id="scopeList"></div>
+  <button id="addScope" class="btn small">+ Adicionar item de escopo</button>
+
+  <h2>4. Premissas técnicas</h2>
+  <div id="premiseList" class="checks"></div>
+  <div class="inline"><input id="newPremise" placeholder="Nova premissa"><button id="addPremise" class="btn small">Adicionar</button></div>
+
+  <h2>5. Prazo de execução</h2>
+  <div class="grid">
+    <label>Levantamento (dias corridos)<input data-f="prazoLevantamento" type="number" min="0"></label>
+    <label>Execução (dias corridos)<input data-f="prazoExecucao" type="number" min="0"></label>
+  </div>
+  <textarea data-f="prazoTexto" rows="3"></textarea>
+
+  <h2>6. Investimento</h2>
+  <div id="investList"></div>
+  <button id="addInvest" class="btn small">+ Adicionar item de investimento</button>
+  <p class="total-line">Total: <strong id="formTotal">R$ 0,00</strong></p>
+
+  <h2>7. Condições comerciais</h2>
+  <div class="grid">
+    <label>Forma de pagamento<input data-f="pagamento" placeholder="Ex.: 28 DDL"></label>
+    <label>Impostos<input data-f="impostos"></label>
+    <label>Frete / transporte<input data-f="frete"></label>
+    <label>Garantia (meses)<input data-f="garantia" type="number" min="0"></label>
+  </div>
+  <h3>Não está incluso no escopo</h3>
+  <div id="excludeList" class="checks"></div>
+  <div class="inline"><input id="newExclude" placeholder="Novo item não incluso"><button id="addExclude" class="btn small">Adicionar</button></div>
+
+  <h2>8. Observações técnicas</h2>
+  <textarea data-f="observacoes" rows="4"></textarea>
+</section>
+
+<section class="preview-wrap">
+  <div id="doc" class="doc"></div>
+</section>
+</main>
+
+<dialog id="savedDialog">
+  <div class="dialog-head"><h2>Orçamentos salvos</h2><button id="closeDialog" class="btn small">Fechar</button></div>
+  <div id="savedList"></div>
+</dialog>
+<div id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
