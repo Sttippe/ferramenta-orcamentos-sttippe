@@ -15,5 +15,10 @@ Ferramenta para gerar propostas técnico-comerciais profissionais sem elaborar p
 ## Publicar no GitHub Pages
 Suba a pasta para um repositório e ative Settings → Pages → Branch `main`. Os rascunhos ficam no navegador de quem usa (localStorage), então cada computador tem sua lista; use Exportar JSON para backup.
 
+## Também faz
+- Salva sozinho o que está na tela.
+- Envia um resumo pelo WhatsApp (anexe o PDF na conversa).
+- Guarda a situação de cada orçamento salvo.
+
 ## Stack
 HTML, CSS e JavaScript puro, sem build. Dados de exemplo são fictícios.

@@ -17,20 +17,23 @@
     <button id="btnList" class="btn ghost">Orçamentos salvos</button>
     <button id="btnExport" class="btn ghost">Exportar JSON</button>
     <label class="btn ghost file">Importar JSON<input id="importFile" type="file" accept="application/json" hidden></label>
+    <button id="btnZap" class="btn ghost">Enviar no WhatsApp</button>
     <button id="btnPrint" class="btn primary">Imprimir / Salvar PDF</button>
   </div>
 </header>
 
+<nav class="tabs"><button data-tab="form" class="on">Preencher</button><button data-tab="doc">Ver proposta</button></nav>
 <main class="layout">
 <section class="panel form-panel">
   <div class="notice">Dados de exemplo fictícios para demonstração. <button id="btnClear" class="link">Limpar formulário</button></div>
 
+  <datalist id="clientes"></datalist>
   <h2>1. Identificação</h2>
   <div class="grid">
     <label>Número do orçamento<input data-f="numero"></label>
     <label>Data<input data-f="data" type="date"></label>
     <label>Validade (dias)<input data-f="validade" type="number" min="1"></label>
-    <label>Cliente<input data-f="cliente" placeholder="Nome da empresa"></label>
+    <label>Cliente<input data-f="cliente" list="clientes" placeholder="Nome da empresa"></label>
     <label>A/C<input data-f="ac" placeholder="Compras / Engenharia"></label>
     <label>Projeto / serviço<input data-f="projeto" placeholder="Ex.: Molde de sopro — frasco 500 ml"></label>
     <label>Código do molde<input data-f="codMolde"></label>
@@ -101,5 +104,6 @@
 </dialog>
 <div id="toast"></div>
 <script src="app.js"></script>
+<script src="extras.js"></script>
 </body>
 </html>

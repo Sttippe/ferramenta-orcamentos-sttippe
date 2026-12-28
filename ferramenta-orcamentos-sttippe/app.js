@@ -1,3 +1,4 @@
+const hoje=()=>new Date().toLocaleDateString('sv-SE');
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=v=>Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
@@ -9,19 +10,23 @@ manutencao:'O presente orçamento tem por objetivo a manutenção corretiva/prev
 produto:'O presente orçamento tem por objetivo o desenvolvimento do produto indicado, da concepção à entrega para produção, contemplando estudos de viabilidade, projeto 3D, definição do processo produtivo e acompanhamento da ferramentaria.'};
 const scopeSuggestions=['Projeto 3D do molde','Confecção de postiços bi-partidos','Usinagem dos alojamentos','Fornecimento e instalação de pinos centralizadores','Ajuste, montagem e testes funcionais do conjunto','Acompanhamento de try out em máquina','Usinagem CNC das cavidades','Tratamento térmico dos componentes','Polimento das cavidades','Documentação técnica e desenhos'];
 let state;
-function defaultState(){const y=new Date().getFullYear();return{id:Date.now(),numero:`${y}-0001`,data:new Date().toISOString().slice(0,10),validade:30,cliente:'Empresa Exemplo (fictício)',ac:'Compras / Engenharia',projeto:'Modificações no molde — peça exemplo',codMolde:'A DEFINIR',codPeca:'Peça exemplo',maquina:'A DEFINIR',quantidade:'01',revisao:'A DEFINIR',referencia:'Conforme amostra / desenho',objeto:templates.modificacao,escopo:['Confecção de postiços bi-partidos','Usinagem dos alojamentos','Ajuste, montagem e testes funcionais do conjunto','Acompanhamento de try out em máquina'],premissas:[['Serviço baseado nas informações fornecidas pelo cliente.',1],['O molde será recebido em nossa unidade.',1],['Dimensões e tolerâncias conforme desenho ou amostra do cliente.',1],['Não contempla alterações no projeto original.',1],['Transporte não incluso.',1]],prazoLevantamento:2,prazoExecucao:10,prazoTexto:'Após aprovação das dimensões e aplicações, inicia-se o prazo de execução para usinagem, montagem e ajustes finais.',investimento:[{d:'Confecção de postiços',q:1,v:6200},{d:'Usinagem dos alojamentos',q:1,v:2500},{d:'Ajustes, montagem e testes funcionais',q:1,v:2200}],pagamento:'28 DDL',impostos:'Inclusos',frete:'Não incluso',garantia:6,naoIncluso:[['Itens não relacionados no escopo descrito.',1],['Alterações solicitadas posteriormente.',1],['Materiais adicionais não previstos.',1],['Serviços de terceiros.',1],['Transporte, quando não contemplado.',1]],observacoes:'Este orçamento considera as informações fornecidas pelo cliente.\nQuaisquer alterações no escopo poderão impactar prazo e valor.\nEm caso de dúvidas técnicas, nossa equipe está à disposição para esclarecimentos.'}}
+function defaultState(){const y=new Date().getFullYear();return{id:Date.now(),numero:`${y}-0001`,data:hoje(),validade:30,cliente:'Empresa Exemplo (fictício)',ac:'Compras / Engenharia',projeto:'Modificações no molde — peça exemplo',codMolde:'A DEFINIR',codPeca:'Peça exemplo',maquina:'A DEFINIR',quantidade:'01',revisao:'A DEFINIR',referencia:'Conforme amostra / desenho',objeto:templates.modificacao,escopo:['Confecção de postiços bi-partidos','Usinagem dos alojamentos','Ajuste, montagem e testes funcionais do conjunto','Acompanhamento de try out em máquina'],premissas:[['Serviço baseado nas informações fornecidas pelo cliente.',1],['O molde será recebido em nossa unidade.',1],['Dimensões e tolerâncias conforme desenho ou amostra do cliente.',1],['Não contempla alterações no projeto original.',1],['Transporte não incluso.',1]],prazoLevantamento:2,prazoExecucao:10,prazoTexto:'Após aprovação das dimensões e aplicações, inicia-se o prazo de execução para usinagem, montagem e ajustes finais.',investimento:[{d:'Confecção de postiços',q:1,v:6200},{d:'Usinagem dos alojamentos',q:1,v:2500},{d:'Ajustes, montagem e testes funcionais',q:1,v:2200}],pagamento:'28 DDL',impostos:'Inclusos',frete:'Não incluso',garantia:6,naoIncluso:[['Itens não relacionados no escopo descrito.',1],['Alterações solicitadas posteriormente.',1],['Materiais adicionais não previstos.',1],['Serviços de terceiros.',1],['Transporte, quando não contemplado.',1]],observacoes:'Este orçamento considera as informações fornecidas pelo cliente.\nQuaisquer alterações no escopo poderão impactar prazo e valor.\nEm caso de dúvidas técnicas, nossa equipe está à disposição para esclarecimentos.'}}
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
 function collect(){$$('[data-f]').forEach(el=>state[el.dataset.f]=el.type==='number'?Number(el.value):el.value);return state}
 function total(){return state.investimento.reduce((a,i)=>a+(Number(i.q)||0)*(Number(i.v)||0),0)}
-function extenso(n){ // simples, até milhões
+function extenso(n){
  const u=['','um','dois','três','quatro','cinco','seis','sete','oito','nove','dez','onze','doze','treze','quatorze','quinze','dezesseis','dezessete','dezoito','dezenove'],d=['','','vinte','trinta','quarenta','cinquenta','sessenta','setenta','oitenta','noventa'],c=['','cento','duzentos','trezentos','quatrocentos','quinhentos','seiscentos','setecentos','oitocentos','novecentos'];
  const t=x=>x===100?'cem':[c[Math.floor(x/100)],x%100<20?u[x%100]:[d[Math.floor((x%100)/10)],u[x%10]].filter(Boolean).join(' e ')].filter(Boolean).join(' e ');
- const inteiro=Math.floor(n),cent=Math.round((n-inteiro)*100);let parts=[];
- if(inteiro>=1e6)parts.push(t(Math.floor(inteiro/1e6))+(Math.floor(inteiro/1e6)>1?' milhões':' milhão'));
- if(Math.floor(inteiro/1000)%1000)parts.push(t(Math.floor(inteiro/1000)%1000)+' mil');
- if(inteiro%1000)parts.push(t(inteiro%1000));
- let s=(parts.join(', ')||'zero')+(inteiro===1?' real':' reais');
- if(cent)s+=' e '+t(cent)+(cent===1?' centavo':' centavos');
+ const tot=Math.round(n*100),int=Math.floor(tot/100),cent=tot%100;
+ const mi=Math.floor(int/1e6),mil=Math.floor(int/1000)%1000,r=int%1000,p=[];
+ if(mi)p.push(t(mi)+(mi>1?' milhões':' milhão'));
+ if(mil)p.push(mil===1?'mil':t(mil)+' mil');
+ if(r)p.push(t(r));
+ const ult=r||mil*1000;
+ if(p.length>1&&(ult<100||ult%100===0||(!r&&(mil<100||mil%100===0)))){const f=p.pop();p.push(p.pop()+' e '+f)}
+ let s=int?p.join(' ')+(mi&&!mil&&!r?' de':'')+(int===1?' real':' reais'):'';
+ if(cent)s+=(s?' e ':'')+t(cent)+(cent===1?' centavo':' centavos');
+ s=s||'zero real';
  return s.charAt(0).toUpperCase()+s.slice(1)}
 function fmtDate(s){if(!s)return'';const[a,b,c]=s.split('-');return`${c}/${b}/${a}`}
 function renderForm(){
@@ -79,7 +84,7 @@ function save(){collect();const list=saved(),i=list.findIndex(x=>x.id===state.id
 function nextNumber(){const list=saved();const nums=list.map(x=>parseInt(String(x.numero).split('-').pop())||0);const n=Math.max(0,...nums)+1;return `${new Date().getFullYear()}-${String(n).padStart(4,'0')}`}
 function renderSaved(){const list=saved();$('#savedList').innerHTML=list.length?list.map(x=>`<div class="saved"><div><b>${esc(x.numero)} — ${esc(x.cliente)}</b><small>${esc(x.projeto)} · ${fmtDate(x.data)}</small></div><span><button class="btn small" data-open="${x.id}">Abrir</button> <button class="btn small" data-dup="${x.id}">Duplicar</button> <button class="btn small" data-del="${x.id}">Excluir</button></span></div>`).join(''):'<p>Nenhum orçamento salvo ainda.</p>';
  $$('[data-open]').forEach(b=>b.onclick=()=>{state=structuredClone(saved().find(x=>x.id==b.dataset.open));renderForm();$('#savedDialog').close();toast('Orçamento aberto')});
- $$('[data-dup]').forEach(b=>b.onclick=()=>{const c=structuredClone(saved().find(x=>x.id==b.dataset.dup));c.id=Date.now();c.numero=nextNumber();c.data=new Date().toISOString().slice(0,10);const l=saved();l.unshift(c);persist(l);renderSaved();toast('Duplicado como '+c.numero)});
+ $$('[data-dup]').forEach(b=>b.onclick=()=>{const c=structuredClone(saved().find(x=>x.id==b.dataset.dup));c.id=Date.now();c.numero=nextNumber();c.data=hoje();const l=saved();l.unshift(c);persist(l);renderSaved();toast('Duplicado como '+c.numero)});
  $$('[data-del]').forEach(b=>b.onclick=()=>{if(confirm('Excluir este orçamento salvo?')){persist(saved().filter(x=>x.id!=b.dataset.del));renderSaved()}})}
 state=defaultState();
 $('#scopeChips').innerHTML=scopeSuggestions.map(s=>`<button class="chip">+ ${esc(s)}</button>`).join('');
@@ -95,7 +100,7 @@ $('#btnSave').onclick=save;
 $('#btnList').onclick=()=>{renderSaved();$('#savedDialog').showModal()};
 $('#closeDialog').onclick=()=>$('#savedDialog').close();
 $('#btnNew').onclick=()=>{state=defaultState();state.numero=nextNumber();state.cliente='';state.projeto='';renderForm();toast('Novo orçamento '+state.numero)};
-$('#btnClear').onclick=()=>{if(confirm('Limpar o formulário?')){state=defaultState();state.numero=nextNumber();Object.keys(state).forEach(k=>{if(typeof state[k]==='string')state[k]=''});state.data=new Date().toISOString().slice(0,10);state.validade=30;state.escopo=[];state.investimento=[];state.observacoes='';renderForm()}};
+$('#btnClear').onclick=()=>{if(confirm('Limpar o formulário?')){state=defaultState();state.numero=nextNumber();Object.keys(state).forEach(k=>{if(typeof state[k]==='string')state[k]=''});state.data=hoje();state.validade=30;state.escopo=[];state.investimento=[];state.observacoes='';renderForm()}};
 $('#btnExport').onclick=()=>{collect();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));a.download=`orcamento-${state.numero}.json`;a.click();URL.revokeObjectURL(a.href)};
 $('#importFile').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{state={...defaultState(),...JSON.parse(t)};renderForm();toast('Orçamento importado')}catch{alert('Arquivo JSON inválido')}})};
 renderForm();
