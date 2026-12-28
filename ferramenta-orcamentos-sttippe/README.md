@@ -13,12 +13,16 @@ Ferramenta para gerar propostas técnico-comerciais profissionais sem elaborar p
 8. **Salvar rascunho** guarda no navegador; em **Orçamentos salvos** dá para abrir, duplicar e excluir. Também exporta/importa JSON para backup ou trocar de computador.
 
 ## Publicar no GitHub Pages
-Suba a pasta para um repositório e ative Settings → Pages → Branch `main`. Os rascunhos ficam no navegador de quem usa (localStorage), então cada computador tem sua lista; use Exportar JSON para backup.
+Suba a pasta para um repositório e ative Settings → Pages → Branch `main`. Os rascunhos ficam no navegador de quem usa (IndexedDB), então cada computador tem sua lista; use Exportar JSON para backup.
 
 ## Também faz
 - Salva sozinho o que está na tela.
+- Aceita até 6 imagens com legenda, que aparecem na proposta.
 - Envia um resumo pelo WhatsApp (anexe o PDF na conversa).
 - Guarda a situação de cada orçamento salvo.
+
+## Banco de dados
+IndexedDB, no próprio navegador (`db.js`): orçamentos, clientes e catálogo de serviços. Use **Baixar backup** com frequência.
 
 ## Stack
 HTML, CSS e JavaScript puro, sem build. Dados de exemplo são fictícios.

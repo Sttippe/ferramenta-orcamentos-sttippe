@@ -52,6 +52,7 @@ function bindDynamic(){
  $$('[data-del-inv]').forEach(b=>b.onclick=()=>{state.investimento.splice(b.dataset.delInv,1);renderForm()})}
 function move(i,dir){const j=i+dir;if(j<0||j>=state.escopo.length)return;[state.escopo[i],state.escopo[j]]=[state.escopo[j],state.escopo[i]];renderForm()}
 function list(arr,ordered){const items=arr.filter(x=>x&&x.trim());return items.length?`<${ordered?'ol':'ul'}>${items.map(x=>`<li>${esc(x)}</li>`).join('')}</${ordered?'ol':'ul'}>`:'<p>—</p>'}
+function fotos(){const l=state.imagens||[];return l.length?`<h4>Imagens de referência</h4><div class="fotos">${l.map(f=>`<figure><img src="${esc(f.src)}" alt=""><figcaption>${esc(f.legenda)}</figcaption></figure>`).join('')}</div>`:''}
 function renderDoc(){collect();const t=total();$('#formTotal').textContent=money(t);
  $('#doc').innerHTML=`
  <div class="doc-head"><div><div class="doc-logo">STTIPPE<span>ENGENHARIA</span></div><div class="doc-slogan">Engenharia mecânica | Ferramentaria | Moldes | Projetos industriais<br>Soluções técnicas para um futuro mais eficiente</div></div>
@@ -67,6 +68,7 @@ function renderDoc(){collect();const t=total();$('#formTotal').textContent=money
  <div><h4>Escopo técnico</h4>${list(state.escopo,true)}</div></div>
  <div class="two"><div><h4>Premissas técnicas</h4>${list(state.premissas.filter(p=>p[1]).map(p=>p[0]))}</div>
  <div><h4>Prazo de execução</h4><ul>${state.prazoLevantamento?`<li><b>${esc(state.prazoLevantamento)} dias corridos</b> com o molde em nossa ferramentaria para levantamento de dimensões.</li>`:''}${state.prazoExecucao?`<li><b>${esc(state.prazoExecucao)} dias corridos</b> para execução, montagem e ajustes finais.</li>`:''}</ul><p>${esc(state.prazoTexto)}</p></div></div>
+ ${fotos()}
  <h4>Investimento</h4><table><thead><tr><th>Descrição</th><th class="num">Qtd.</th><th class="num">Valor unitário</th><th class="num">Valor total</th></tr></thead>
  <tbody>${state.investimento.map(i=>`<tr><td>${esc(i.d)}</td><td class="num">${esc(i.q)}</td><td class="num">${money(i.v)}</td><td class="num">${money(i.q*i.v)}</td></tr>`).join('')}</tbody></table>
  <div class="grand"><span>VALOR TOTAL DO INVESTIMENTO</span><b>${money(t)}</b></div><div class="extenso">(${extenso(t)})</div>
@@ -79,7 +81,7 @@ function renderDoc(){collect();const t=total();$('#formTotal').textContent=money
  <h4>Aceite do orçamento</h4><div class="accept"><div>Cliente</div><div>Responsável</div><div>Data</div><div>Assinatura</div></div>
  <div class="doc-foot"><span><b>STTIPPE ENGENHARIA</b><br>Mais do que soluções, parceria para o seu crescimento.</span><span>Engenharia que entrega · Qualidade que gera confiança</span></div>`}
 function saved(){try{return JSON.parse(localStorage.getItem('sttippe-orcamentos')||'[]')}catch{return[]}}
-function persist(list){localStorage.setItem('sttippe-orcamentos',JSON.stringify(list))}
+function persist(list){try{localStorage.setItem('sttippe-orcamentos',JSON.stringify(list))}catch(e){alert('Sem espaço no navegador. Exporte um backup e exclua orçamentos antigos.');throw e}}
 function save(){collect();const list=saved(),i=list.findIndex(x=>x.id===state.id);if(i>=0)list[i]=structuredClone(state);else list.unshift(structuredClone(state));persist(list);toast('Orçamento salvo')}
 function nextNumber(){const list=saved();const nums=list.map(x=>parseInt(String(x.numero).split('-').pop())||0);const n=Math.max(0,...nums)+1;return `${new Date().getFullYear()}-${String(n).padStart(4,'0')}`}
 function renderSaved(){const list=saved();$('#savedList').innerHTML=list.length?list.map(x=>`<div class="saved"><div><b>${esc(x.numero)} — ${esc(x.cliente)}</b><small>${esc(x.projeto)} · ${fmtDate(x.data)}</small></div><span><button class="btn small" data-open="${x.id}">Abrir</button> <button class="btn small" data-dup="${x.id}">Duplicar</button> <button class="btn small" data-del="${x.id}">Excluir</button></span></div>`).join(''):'<p>Nenhum orçamento salvo ainda.</p>';

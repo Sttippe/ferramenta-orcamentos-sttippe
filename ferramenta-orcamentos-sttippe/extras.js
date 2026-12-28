@@ -39,7 +39,8 @@ renderSaved=function(){
 $('#btnZap').onclick=()=>{
   collect();
   const msg=`Olá! Segue o orçamento nº ${state.numero} da STTIPPE Engenharia.\n\nServiço: ${state.projeto}\nValor total: ${money(total())}\nPrazo de execução: ${state.prazoExecucao} dias corridos\nPagamento: ${state.pagamento}\nValidade: ${state.validade} dias\n\nA proposta completa vai em PDF.`;
-  window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank');
+  const fone=String(state.telefone||'').replace(/\D/g,'');
+  window.open('https://wa.me/'+(fone.length>9&&fone.length<12?'55'+fone:'')+'?text='+encodeURIComponent(msg),'_blank');
 };
 
 // Celular: alterna entre formulário e proposta, ajustando a folha à tela
@@ -49,3 +50,29 @@ $$('.tabs button').forEach(b=>b.onclick=()=>{
   $$('.tabs button').forEach(x=>x.classList.toggle('on',x===b));ajustar();
 });
 addEventListener('resize',ajustar);ajustar();
+
+// Imagens: reduzidas antes de guardar, para caber no navegador
+async function reduzir(file){
+  const bmp=await createImageBitmap(file),k=Math.min(1,1200/Math.max(bmp.width,bmp.height));
+  const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bmp,0,0,c.width,c.height);bmp.close();
+  return c.toDataURL('image/jpeg',.75);
+}
+function renderImgs(){
+  const l=state.imagens||[];
+  $('#imgList').innerHTML=l.map((f,i)=>`<div class="img-row"><img src="${esc(f.src)}" alt=""><input value="${esc(f.legenda)}" placeholder="Legenda" data-leg="${i}"><button class="btn icon" data-del-img="${i}" aria-label="Remover imagem">×</button></div>`).join('');
+  $$('[data-leg]').forEach(el=>el.oninput=()=>{state.imagens[el.dataset.leg].legenda=el.value;renderDoc()});
+  $$('[data-del-img]').forEach(b=>b.onclick=()=>{state.imagens.splice(b.dataset.delImg,1);renderForm()});
+}
+$('#imgFile').onchange=async e=>{
+  const alvo=state,files=[...e.target.files];e.target.value='';
+  alvo.imagens||=[];
+  for(const f of files){
+    if(alvo.imagens.length>=6){toast('Limite de 6 imagens');break}
+    try{alvo.imagens.push({src:await reduzir(f),legenda:''})}catch{alert('Não consegui ler "'+f.name+'". Use JPG ou PNG.')}
+  }
+  renderForm();autosave();
+};
+const formOriginal=renderForm;
+renderForm=function(){formOriginal();renderImgs()};
+renderImgs();

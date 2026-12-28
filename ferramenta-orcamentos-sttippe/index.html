@@ -17,6 +17,8 @@
     <button id="btnList" class="btn ghost">Orçamentos salvos</button>
     <button id="btnExport" class="btn ghost">Exportar JSON</button>
     <label class="btn ghost file">Importar JSON<input id="importFile" type="file" accept="application/json" hidden></label>
+    <button id="btnBackup" class="btn ghost">Baixar backup</button>
+    <label class="btn ghost file">Restaurar backup<input id="restoreFile" type="file" accept="application/json" hidden></label>
     <button id="btnZap" class="btn ghost">Enviar no WhatsApp</button>
     <button id="btnPrint" class="btn primary">Imprimir / Salvar PDF</button>
   </div>
@@ -27,13 +29,15 @@
 <section class="panel form-panel">
   <div class="notice">Dados de exemplo fictícios para demonstração. <button id="btnClear" class="link">Limpar formulário</button></div>
 
-  <datalist id="clientes"></datalist>
+  <datalist id="clientes"></datalist><datalist id="servicos"></datalist>
   <h2>1. Identificação</h2>
   <div class="grid">
     <label>Número do orçamento<input data-f="numero"></label>
     <label>Data<input data-f="data" type="date"></label>
     <label>Validade (dias)<input data-f="validade" type="number" min="1"></label>
     <label>Cliente<input data-f="cliente" list="clientes" placeholder="Nome da empresa"></label>
+    <label>Telefone com DDD<input data-f="telefone" type="tel"></label>
+    <label>E-mail<input data-f="email" type="email"></label>
     <label>A/C<input data-f="ac" placeholder="Compras / Engenharia"></label>
     <label>Projeto / serviço<input data-f="projeto" placeholder="Ex.: Molde de sopro — frasco 500 ml"></label>
     <label>Código do molde<input data-f="codMolde"></label>
@@ -91,6 +95,10 @@
 
   <h2>8. Observações técnicas</h2>
   <textarea data-f="observacoes" rows="4"></textarea>
+
+  <h2>9. Imagens do molde ou componentes</h2>
+  <label class="btn file">Adicionar fotos (até 6)<input id="imgFile" type="file" accept="image/*" multiple hidden></label>
+  <div id="imgList"></div>
 </section>
 
 <section class="preview-wrap">
@@ -105,5 +113,6 @@
 <div id="toast"></div>
 <script src="app.js"></script>
 <script src="extras.js"></script>
+<script src="db.js"></script>
 </body>
 </html>
