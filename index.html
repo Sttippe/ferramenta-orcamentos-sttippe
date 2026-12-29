@@ -15,6 +15,7 @@
     <button id="btnNew" class="btn ghost">Novo orçamento</button>
     <button id="btnSave" class="btn ghost">Salvar rascunho</button>
     <button id="btnList" class="btn ghost">Orçamentos salvos</button>
+    <button id="btnPedidos" class="btn ghost">Pedidos do site</button>
     <button id="btnExport" class="btn ghost">Exportar JSON</button>
     <label class="btn ghost file">Importar JSON<input id="importFile" type="file" accept="application/json" hidden></label>
     <button id="btnBackup" class="btn ghost">Baixar backup</button>
@@ -25,6 +26,19 @@
 </header>
 
 <nav class="tabs"><button data-tab="form" class="on">Preencher</button><button data-tab="doc">Ver proposta</button></nav>
+<section id="pedidosPanel" class="panel pedidos-panel" hidden>
+  <div class="pedidos-head"><h2>Pedidos do site</h2><span><button id="btnPedidosAtualizar" class="btn small" hidden>Atualizar</button> <button id="btnPedidosSair" class="btn small" hidden>Sair</button> <button id="btnPedidosFechar" class="btn small">Fechar</button></span></div>
+  <form id="pedidosLogin">
+    <p>Entre com o e-mail e a senha cadastrados para ver os pedidos que chegaram pelo site.</p>
+    <div class="grid">
+      <label>E-mail<input id="pedidosEmail" type="email" autocomplete="username" required></label>
+      <label>Senha<input id="pedidosSenha" type="password" autocomplete="current-password" required></label>
+    </div>
+    <p class="pedidos-erro" id="pedidosErro" role="alert"></p>
+    <button type="submit" class="btn primary">Entrar</button>
+  </form>
+  <div id="pedidosLista" hidden></div>
+</section>
 <main class="layout">
 <section class="panel form-panel">
   <div class="notice">Dados de exemplo fictícios para demonstração. <button id="btnClear" class="link">Limpar formulário</button></div>
@@ -115,5 +129,6 @@
 <script src="extras.js"></script>
 <script src="db.js"></script>
 <script src="integracao.js"></script>
+<script src="pedidos.js"></script>
 </body>
 </html>

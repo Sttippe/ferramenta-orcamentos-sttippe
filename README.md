@@ -29,3 +29,7 @@ HTML, CSS e JavaScript puro, sem build. Dados de exemplo são fictícios.
 
 ## Integração com o site
 Abrindo com parâmetros na URL (`?origem=site&cliente=...&contato=...&tipo=...&peca=...&material=...&cavidades=...&prazo=...&descricao=...`), a ferramenta pré-preenche a proposta com a solicitação do site, limpa os valores de exemplo e mostra o aviso "Solicitação recebida pelo site". É o botão "Abrir na ferramenta de orçamentos" do formulário do site STTIPPE Engenharia.
+
+## Pedidos do site (Supabase)
+
+Botão **Pedidos do site** no topo: login com e-mail/senha do Supabase Auth e lista os pedidos gravados pelo formulário do site, do mais novo para o mais velho. **Abrir no orçamento** pré-preenche a proposta com os dados do pedido; **Marcar como atendido** atualiza o status. O token fica só na sessão do navegador (`pedidos.js`).
